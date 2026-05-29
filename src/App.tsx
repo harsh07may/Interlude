@@ -5,6 +5,7 @@ import { useScannedPages } from './hooks/useScannedPages';
 import { Dashboard } from './components/Dashboard';
 import { DigitizeModal } from './components/DigitizeModal';
 import { LibraryPage } from './components/LibraryPage';
+import { SettingsPage } from './components/SettingsPage';
 import type { OCRExtraction } from './types';
 import { ROUTE_HOME, ROUTE_LIBRARY, ROUTE_SETTINGS } from './constants';
 import './App.css';
@@ -34,8 +35,10 @@ function App() {
           onDeletePage={scannedPages.deletePage}
         />
       ) : pathname === ROUTE_SETTINGS ? (
-        // SettingsPage added in Task 13
-        <div style={{ padding: '2rem' }}>Settings coming soon…</div>
+        <SettingsPage
+          config={ocrConfig.config}
+          onSave={ocrConfig.setConfig}
+        />
       ) : (
         <Dashboard
           onDigitizeClick={() => setShowDigitizeModal(true)}
