@@ -1,24 +1,42 @@
 import { useState } from 'react';
-import type { OCRConfig } from '../types';
-import {
-  GEMINI_DEFAULT_MODEL,
-  QUOTA_BLOCKED_MODELS,
-  SESSION_KEY_GEMINI_API_KEY,
-  STORAGE_KEY_OCR_CONFIG,
-} from '../constants';
+import type { OCRConfig, ProviderID } from '../lib/ocr/types';
+import { STORAGE_KEY_OCR_CONFIG } from '../constants';
+
+const SESSION_KEYS: Record<Exclude<ProviderID, 'ollama'>, string> = {
+  gemini:     'session:ocr:gemini',
+  openai:     'session:ocr:openai',
+  claude:     'session:ocr:claude',
+  openrouter: 'session:ocr:openrouter',
+};
 
 const DEFAULT_CONFIG: OCRConfig = {
-  method: 'gemini',
-  geminiModel: GEMINI_DEFAULT_MODEL,
+  activeProvider: 'gemini',
+  providers: {
+    gemini:     { apiKey: '', model: 'gemini-2.5-flash' },
+    openai:     { apiKey: '', model: 'gpt-4o-mini' },
+    claude:     { apiKey: '', model: 'claude-3-5-haiku-20241022' },
+    openrouter: { apiKey: '', model: 'google/gemini-flash-1.5' },
+    ollama:     { baseUrl: 'http://localhost:11434', model: 'llava' },
+  },
 };
 
 function isValidConfig(value: unknown): value is OCRConfig {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;
-  if (v.method !== 'gemini' && v.method !== 'backend-api') return false;
-  if (v.geminiModel !== undefined && typeof v.geminiModel !== 'string') return false;
-  if (v.backendUrl !== undefined && typeof v.backendUrl !== 'string') return false;
-  return true;
+  const VALID: ProviderID[] = ['gemini', 'openai', 'claude', 'openrouter', 'ollama'];
+  return VALID.includes(v.activeProvider as ProviderID) && typeof v.providers === 'object';
+}
+
+function mergeSessionKeys(config: OCRConfig): OCRConfig {
+  const providers = { ...config.providers };
+  for (const [id, sessionKey] of Object.entries(SESSION_KEYS)) {
+    const provId = id as Exclude<ProviderID, 'ollama'>;
+    const key = sessionStorage.getItem(sessionKey);
+    if (key) {
+      providers[provId] = { ...(providers[provId] ?? DEFAULT_CONFIG.providers[provId]!), apiKey: key };
+    }
+  }
+  return { ...config, providers };
 }
 
 function loadStoredConfig(): OCRConfig {
@@ -26,27 +44,12 @@ function loadStoredConfig(): OCRConfig {
     const stored = localStorage.getItem(STORAGE_KEY_OCR_CONFIG);
     if (stored) {
       const parsed: unknown = JSON.parse(stored);
-      if (!isValidConfig(parsed)) return DEFAULT_CONFIG;
-      const config = normalizeConfig(parsed);
-      // API key lives in sessionStorage only — merge it back in on load.
-      const sessionKey = sessionStorage.getItem(SESSION_KEY_GEMINI_API_KEY) ?? undefined;
-      return { ...config, geminiApiKey: sessionKey };
+      if (isValidConfig(parsed)) return mergeSessionKeys(parsed);
     }
   } catch {
-    // Corrupted storage — fall back to default.
+    // corrupted — fall back
   }
-  return DEFAULT_CONFIG;
-}
-
-function normalizeConfig(config: OCRConfig): OCRConfig {
-  if (config.method !== 'gemini') return config;
-
-  const geminiModel = config.geminiModel?.trim();
-  if (!geminiModel || QUOTA_BLOCKED_MODELS.has(geminiModel)) {
-    return { ...config, geminiModel: GEMINI_DEFAULT_MODEL };
-  }
-
-  return config;
+  return mergeSessionKeys(DEFAULT_CONFIG);
 }
 
 export function useOCRConfig() {
@@ -54,17 +57,35 @@ export function useOCRConfig() {
 
   const setConfig = (newConfig: OCRConfig) => {
     setConfigState(newConfig);
-    try {
-      // Store API key in sessionStorage (cleared on tab close) — never in localStorage.
-      if (newConfig.geminiApiKey) {
-        sessionStorage.setItem(SESSION_KEY_GEMINI_API_KEY, newConfig.geminiApiKey);
+
+    // API keys go to sessionStorage only
+    for (const [id, sessionKey] of Object.entries(SESSION_KEYS)) {
+      const provId = id as Exclude<ProviderID, 'ollama'>;
+      const apiKey = (newConfig.providers[provId] as { apiKey?: string } | undefined)?.apiKey;
+      if (apiKey) {
+        sessionStorage.setItem(sessionKey, apiKey);
       } else {
-        sessionStorage.removeItem(SESSION_KEY_GEMINI_API_KEY);
+        sessionStorage.removeItem(sessionKey);
       }
-      const { geminiApiKey: _, ...configWithoutKey } = newConfig;
-      localStorage.setItem(STORAGE_KEY_OCR_CONFIG, JSON.stringify(configWithoutKey));
-    } catch (error) {
-      console.error('Failed to save OCR config:', error);
+    }
+
+    // Strip API keys before writing to localStorage
+    const stripped: OCRConfig = {
+      activeProvider: newConfig.activeProvider,
+      providers: Object.fromEntries(
+        Object.entries(newConfig.providers).map(([id, cfg]) => {
+          if (id in SESSION_KEYS) {
+            return [id, { ...(cfg as Record<string, string>), apiKey: '' }];
+          }
+          return [id, cfg];
+        })
+      ) as OCRConfig['providers'],
+    };
+
+    try {
+      localStorage.setItem(STORAGE_KEY_OCR_CONFIG, JSON.stringify(stripped));
+    } catch {
+      console.error('Failed to save OCR config');
     }
   };
 
