@@ -1,3 +1,22 @@
+// ─── Provider types ───────────────────────────────────────────────────────────
+
+export type ProviderID = 'gemini' | 'openai' | 'claude' | 'openrouter' | 'ollama';
+
+export type ProviderConfigMap = {
+  gemini:     { apiKey: string; model: string };
+  openai:     { apiKey: string; model: string };
+  claude:     { apiKey: string; model: string };
+  openrouter: { apiKey: string; model: string };
+  ollama:     { baseUrl: string; model: string };
+};
+
+export interface OCRConfig {
+  activeProvider: ProviderID;
+  providers: Partial<ProviderConfigMap>;
+}
+
+// ─── OCR output ───────────────────────────────────────────────────────────────
+
 export interface OCRExtraction {
   date: string;
   entries: JournalEntry[];
@@ -11,6 +30,8 @@ export interface JournalEntry {
   text: string;
 }
 
+// ─── Library ──────────────────────────────────────────────────────────────────
+
 export interface ScannedPage {
   id: string;
   title: string;
@@ -20,23 +41,9 @@ export interface ScannedPage {
   updatedAt: string;
 }
 
-export interface OCRConfig {
-  method: 'gemini' | 'backend-api';
-  geminiApiKey?: string;
-  geminiModel?: string;
-  backendUrl?: string;
-}
+// ─── Errors ───────────────────────────────────────────────────────────────────
 
 export interface OCRError {
   code: 'format-unsupported' | 'file-too-large' | 'ocr-failed' | 'backend-unreachable';
   message: string;
-}
-
-export interface BackendOCRResponse {
-  success: boolean;
-  data?: {
-    text: string;
-    confidence: number;
-  };
-  error?: string;
 }

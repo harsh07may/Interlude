@@ -1,26 +1,13 @@
 // ─── Storage ──────────────────────────────────────────────────────────────────
 
 export const STORAGE_KEY_OCR_CONFIG = 'journal-digitizer-ocr-config';
-export const SESSION_KEY_GEMINI_API_KEY = 'journal-digitizer-gemini-key';
 export const STORAGE_KEY_PAGES = 'journal-digitizer-scanned-pages';
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
 
 export const ROUTE_HOME = '/';
 export const ROUTE_LIBRARY = '/library';
-
-// ─── Gemini API ───────────────────────────────────────────────────────────────
-
-export const GEMINI_API_BASE_URL =
-  'https://generativelanguage.googleapis.com/v1beta/models';
-
-export const GEMINI_DEFAULT_MODEL = 'gemini-2.5-flash';
-
-/** Models known to be quota-blocked or deprecated — fall back to the default. */
-export const QUOTA_BLOCKED_MODELS = new Set([
-  'gemini-3.1-pro',
-  'gemini-3.1-pro-preview',
-]);
+export const ROUTE_SETTINGS = '/settings';
 
 // ─── File Upload ──────────────────────────────────────────────────────────────
 
