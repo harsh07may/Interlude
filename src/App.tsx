@@ -5,23 +5,16 @@ import { useScannedPages } from './hooks/useScannedPages';
 import { Dashboard } from './components/Dashboard';
 import { DigitizeModal } from './components/DigitizeModal';
 import { LibraryPage } from './components/LibraryPage';
-import { SettingsModal } from './components/SettingsModal';
-import type { OCRConfig, OCRExtraction } from './types';
-import { ROUTE_HOME, ROUTE_LIBRARY } from './constants';
+import type { OCRExtraction } from './types';
+import { ROUTE_HOME, ROUTE_LIBRARY, ROUTE_SETTINGS } from './constants';
 import './App.css';
 
 function App() {
   const ocrConfig = useOCRConfig();
   const scannedPages = useScannedPages();
   const [showDigitizeModal, setShowDigitizeModal] = useState(false);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
-
-  const handleSettingsSave = (newConfig: OCRConfig) => {
-    ocrConfig.setConfig(newConfig);
-    setShowSettingsModal(false);
-  };
 
   const handleSaveScan = (extraction: OCRExtraction, title: string, tags: string[]) => {
     scannedPages.addPage(extraction, title, tags);
@@ -36,15 +29,18 @@ function App() {
           pages={scannedPages.pages}
           onBackHome={() => navigate(ROUTE_HOME)}
           onDigitizeClick={() => setShowDigitizeModal(true)}
-          onSettingsClick={() => setShowSettingsModal(true)}
+          onSettingsClick={() => navigate(ROUTE_SETTINGS)}
           onUpdatePage={scannedPages.updatePage}
           onDeletePage={scannedPages.deletePage}
         />
+      ) : pathname === ROUTE_SETTINGS ? (
+        // SettingsPage added in Task 13
+        <div style={{ padding: '2rem' }}>Settings coming soon…</div>
       ) : (
         <Dashboard
           onDigitizeClick={() => setShowDigitizeModal(true)}
           onLibraryClick={() => navigate(ROUTE_LIBRARY)}
-          onSettingsClick={() => setShowSettingsModal(true)}
+          onSettingsClick={() => navigate(ROUTE_SETTINGS)}
         />
       )}
 
@@ -54,14 +50,6 @@ function App() {
         onSaveScan={handleSaveScan}
         onClose={() => setShowDigitizeModal(false)}
       />
-
-      {showSettingsModal && (
-        <SettingsModal
-          config={ocrConfig.config}
-          onSave={handleSettingsSave}
-          onCancel={() => setShowSettingsModal(false)}
-        />
-      )}
     </div>
   );
 }
