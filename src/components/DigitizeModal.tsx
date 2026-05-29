@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { OCRExtraction, OCRError, OCRConfig } from '../types';
-import { runGeminiOCR } from '../lib/geminiOcr';
-import { runBackendOCR } from '../lib/backendOcr';
+import { runOCR } from '../lib/ocr/runOCR';
 import { getUploadError } from '../lib/utils';
 import { UploadArea } from './UploadArea';
 import { ResultsDisplay } from './ResultsDisplay';
@@ -34,10 +33,7 @@ export function DigitizeModal({ isOpen, ocrConfig, onSaveScan, onClose }: Digiti
 
     setIsProcessing(true);
     try {
-      const result =
-        ocrConfig.method === 'backend-api' && ocrConfig.backendUrl
-          ? await runBackendOCR(file, ocrConfig.backendUrl)
-          : await runGeminiOCR(file, ocrConfig.geminiApiKey ?? '', ocrConfig.geminiModel);
+      const result = await runOCR(file, ocrConfig);
 
       setExtraction(result);
       setStep('results');
