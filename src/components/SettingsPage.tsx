@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Brain,
@@ -10,7 +10,6 @@ import {
 import type { OCRConfig } from '../types';
 import type { ProviderID, ProviderConfigMap } from '../lib/ocr/types';
 import { PROVIDER_LIST, PROVIDERS } from '../lib/ocr/registry';
-import { ollamaProvider } from '../lib/ocr/providers/ollama';
 import { ROUTE_HOME, ROUTE_LIBRARY, COPY_FEEDBACK_MS } from '../constants';
 import { PenIcon, BookIcon, SettingsIcon } from './icons';
 
@@ -47,6 +46,7 @@ export function SettingsPage({ config, onSave }: SettingsPageProps) {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [saved, setSaved] = useState(false);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const activeId = localConfig.activeProvider;
   const activeProvider = PROVIDERS[activeId];
@@ -73,10 +73,11 @@ export function SettingsPage({ config, onSave }: SettingsPageProps) {
   };
 
   const handleTestConnection = async () => {
-    if (activeId !== 'ollama') return;
-    const cfg = (localConfig.providers.ollama ?? ollamaProvider.defaultConfig) as ProviderConfigMap['ollama'];
+    if (!activeProvider.testConnection) return;
+    const cfg = localConfig.providers[activeId] ?? activeProvider.defaultConfig;
     setTesting(true);
-    const ok = await ollamaProvider.testConnection!(cfg);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const ok = await activeProvider.testConnection(cfg as any);
     setTestResult(ok ? 'ok' : 'fail');
     setTesting(false);
   };
@@ -84,12 +85,15 @@ export function SettingsPage({ config, onSave }: SettingsPageProps) {
   const handleSave = () => {
     onSave(localConfig);
     setSaved(true);
-    setTimeout(() => setSaved(false), COPY_FEEDBACK_MS);
+    clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setSaved(false), COPY_FEEDBACK_MS);
   };
+
+  useEffect(() => () => clearTimeout(savedTimerRef.current), []);
 
   const isOllama = activeId === 'ollama';
   const ollamaCfg = activeCfg as ProviderConfigMap['ollama'];
-  const apiKeyCfg = activeCfg as ProviderConfigMap['gemini'];
+  const apiKeyCfg = activeCfg as { apiKey: string; model: string };
 
   return (
     <div className="settings-page">
