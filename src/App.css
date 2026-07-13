@@ -1334,6 +1334,44 @@ svg {
   justify-self: start;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.changelog-section {
+  display: grid;
+  gap: 0;
+}
+
+.changelog-release {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.changelog-release:last-child {
+  border-bottom: none;
+}
+
+.changelog-date {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.6rem;
+}
+
+.changelog-entries {
+  display: grid;
+}
+
 .journal-entry {
   display: grid;
   grid-template-columns: 62px 2px 1fr;

@@ -6,8 +6,9 @@ import { Dashboard } from './components/Dashboard';
 import { DigitizeModal } from './components/DigitizeModal';
 import { LibraryPage } from './components/LibraryPage';
 import { SettingsPage } from './components/SettingsPage';
+import { ChangelogPage } from './components/ChangelogPage';
 import type { OCRExtraction } from './types';
-import { ROUTE_HOME, ROUTE_LIBRARY, ROUTE_SETTINGS } from './constants';
+import { ROUTE_HOME, ROUTE_LIBRARY, ROUTE_SETTINGS, ROUTE_CHANGELOG } from './constants';
 import './App.css';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
           onBackHome={() => navigate(ROUTE_HOME)}
           onDigitizeClick={() => setShowDigitizeModal(true)}
           onSettingsClick={() => navigate(ROUTE_SETTINGS)}
+          onChangelogClick={() => navigate(ROUTE_CHANGELOG)}
           onUpdatePage={scannedPages.updatePage}
           onDeletePage={scannedPages.deletePage}
         />
@@ -39,11 +41,14 @@ function App() {
           config={ocrConfig.config}
           onSave={ocrConfig.setConfig}
         />
+      ) : pathname === ROUTE_CHANGELOG ? (
+        <ChangelogPage />
       ) : (
         <Dashboard
           onDigitizeClick={() => setShowDigitizeModal(true)}
           onLibraryClick={() => navigate(ROUTE_LIBRARY)}
           onSettingsClick={() => navigate(ROUTE_SETTINGS)}
+          onChangelogClick={() => navigate(ROUTE_CHANGELOG)}
         />
       )}
 
