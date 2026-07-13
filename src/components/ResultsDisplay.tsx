@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { JournalEntry, OCRExtraction } from '../types';
 import { addEntryIds, copyExtractionToClipboard, createId } from '../lib/utils';
 import { COPY_FEEDBACK_MS, DEFAULT_PAGE_TITLE } from '../constants';
@@ -18,6 +18,9 @@ interface ResultsDisplayProps {
   initialTitle?: string;
   initialTags?: string[];
   saveLabel?: string;
+  defaultEditing?: boolean;
+  scanAnotherLabel?: string;
+  scanAnotherIcon?: ReactNode;
   onScanAnother: () => void;
   onDone: () => void;
   onSave?: (extraction: OCRExtraction, title: string, tags: string[]) => void;
@@ -28,12 +31,15 @@ export function ResultsDisplay({
   initialTitle,
   initialTags = [],
   saveLabel = 'Save to Library',
+  defaultEditing = false,
+  scanAnotherLabel = 'Scan Another Page',
+  scanAnotherIcon = <ScanIcon />,
   onScanAnother,
   onDone,
   onSave,
 }: ResultsDisplayProps) {
   const [copyFeedback, setCopyFeedback] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(defaultEditing);
   const [draftExtraction, setDraftExtraction] = useState(() => addEntryIds(extraction));
   const [title, setTitle] = useState(initialTitle ?? extraction.date ?? DEFAULT_PAGE_TITLE);
   const [tags, setTags] = useState(initialTags.join(', '));
@@ -172,7 +178,9 @@ export function ResultsDisplay({
             )
           )
         ) : (
-          <p className="no-entries">No entries found. Please try another image.</p>
+          <p className="no-entries">
+            {isEditing ? 'No entries yet — add one below.' : 'No entries found. Please try another image.'}
+          </p>
         )}
       </div>
 
@@ -200,8 +208,8 @@ export function ResultsDisplay({
           </button>
         </div>
         <button onClick={onScanAnother} className="btn btn-secondary">
-          <ScanIcon />
-          Scan Another Page
+          {scanAnotherIcon}
+          {scanAnotherLabel}
         </button>
       </div>
     </div>

@@ -102,6 +102,24 @@ function createFileName(title: string) {
   );
 }
 
+function ordinalSuffix(day: number): string {
+  if (day >= 11 && day <= 13) return 'th';
+  switch (day % 10) {
+    case 1: return 'st';
+    case 2: return 'nd';
+    case 3: return 'rd';
+    default: return 'th';
+  }
+}
+
+/** Formats today's date as e.g. "Monday, 13th July" for a new manual entry. */
+export function getTodayLabel(date: Date = new Date()): string {
+  const day = date.getDate();
+  const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' }).format(date);
+  const month = new Intl.DateTimeFormat(undefined, { month: 'long' }).format(date);
+  return `${weekday}, ${day}${ordinalSuffix(day)} ${month}`;
+}
+
 export function isMobileDevice(): boolean {
   if (typeof window === 'undefined') return false;
   return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
