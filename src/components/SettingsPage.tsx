@@ -10,8 +10,8 @@ import {
 import type { OCRConfig } from '../types';
 import type { ProviderID, ProviderConfigMap } from '../lib/ocr/types';
 import { PROVIDER_LIST, PROVIDERS } from '../lib/ocr/registry';
-import { ROUTE_HOME, ROUTE_LIBRARY, COPY_FEEDBACK_MS } from '../constants';
-import { PenIcon, BookIcon, SettingsIcon } from './icons';
+import { ROUTE_HOME, ROUTE_LIBRARY, ROUTE_CHANGELOG, COPY_FEEDBACK_MS } from '../constants';
+import { PenIcon, BookIcon, SettingsIcon, SparkIcon } from './icons';
 
 const PROVIDER_ICONS: Record<ProviderID, React.ReactNode> = {
   gemini:     <Sparkles size={18} strokeWidth={1.75} />,
@@ -119,6 +119,14 @@ export function SettingsPage({ config, onSave }: SettingsPageProps) {
             aria-current="page"
           >
             <SettingsIcon />
+          </button>
+          <button
+            className="icon-button"
+            onClick={() => navigate(ROUTE_CHANGELOG)}
+            title="Changelog"
+            aria-label="View changelog"
+          >
+            <SparkIcon />
           </button>
         </div>
       </header>

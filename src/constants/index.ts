@@ -8,6 +8,7 @@ export const STORAGE_KEY_PAGES = 'journal-digitizer-scanned-pages';
 export const ROUTE_HOME = '/';
 export const ROUTE_LIBRARY = '/library';
 export const ROUTE_SETTINGS = '/settings';
+export const ROUTE_CHANGELOG = '/changelog';
 
 // ─── File Upload ──────────────────────────────────────────────────────────────
 

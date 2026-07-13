@@ -17,6 +17,7 @@ import {
   ScanIcon,
   SearchIcon,
   SettingsIcon,
+  SparkIcon,
   TrashIcon,
 } from './icons';
 
@@ -25,6 +26,7 @@ interface LibraryPageProps {
   onBackHome: () => void;
   onDigitizeClick: () => void;
   onSettingsClick: () => void;
+  onChangelogClick: () => void;
   onUpdatePage: (pageId: string, updates: Pick<ScannedPage, 'title' | 'tags' | 'extraction'>) => void;
   onDeletePage: (pageId: string) => void;
 }
@@ -34,6 +36,7 @@ export function LibraryPage({
   onBackHome,
   onDigitizeClick,
   onSettingsClick,
+  onChangelogClick,
   onUpdatePage,
   onDeletePage,
 }: LibraryPageProps) {
@@ -82,6 +85,9 @@ export function LibraryPage({
           </button>
           <button className="icon-button" onClick={onSettingsClick} title="Settings" aria-label="Open OCR settings">
             <SettingsIcon />
+          </button>
+          <button className="icon-button" onClick={onChangelogClick} title="Changelog" aria-label="View changelog">
+            <SparkIcon />
           </button>
         </div>
       </header>

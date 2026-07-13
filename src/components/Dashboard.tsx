@@ -7,13 +7,14 @@ import {
   Sparkles,
   Wand2,
 } from "lucide-react";
-import { BookIcon, PenIcon, ScanIcon, SettingsIcon } from "./icons";
+import { BookIcon, PenIcon, ScanIcon, SettingsIcon, SparkIcon } from "./icons";
 import { ANIM_EASE } from "../constants";
 
 interface DashboardProps {
   onDigitizeClick: () => void;
   onLibraryClick: () => void;
   onSettingsClick: () => void;
+  onChangelogClick: () => void;
 }
 
 const fadeUp = (delay = 0) => ({
@@ -74,6 +75,7 @@ export function Dashboard({
   onDigitizeClick,
   onLibraryClick,
   onSettingsClick,
+  onChangelogClick,
 }: DashboardProps) {
   const reduced = useReducedMotion();
 
@@ -101,6 +103,14 @@ export function Dashboard({
             aria-label="Open OCR settings"
           >
             <SettingsIcon />
+          </button>
+          <button
+            className="icon-button"
+            onClick={onChangelogClick}
+            title="Changelog"
+            aria-label="View changelog"
+          >
+            <SparkIcon />
           </button>
         </div>
       </header>
