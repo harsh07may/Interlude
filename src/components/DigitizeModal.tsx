@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import type { OCRExtraction, OCRError, OCRConfig } from '../types';
 import { runOCR } from '../lib/ocr/runOCR';
-import { getUploadError } from '../lib/utils';
+import { createId, getTodayLabel, getUploadError } from '../lib/utils';
 import { UploadArea } from './UploadArea';
 import { ResultsDisplay } from './ResultsDisplay';
-import { AlertIcon, CloseIcon } from './icons';
+import { AlertIcon, CloseIcon, PenIcon } from './icons';
+
+function buildBlankExtraction(): OCRExtraction {
+  return {
+    date: getTodayLabel(),
+    entries: [{ id: createId(), timestamp: '', text: '' }],
+    rawText: '',
+    confidence: 1,
+  };
+}
 
 interface DigitizeModalProps {
   isOpen: boolean;
@@ -20,6 +29,7 @@ export function DigitizeModal({ isOpen, ocrConfig, onSaveScan, onClose }: Digiti
   const [extraction, setExtraction] = useState<OCRExtraction | null>(null);
   const [error, setError] = useState<OCRError | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isManualEntry, setIsManualEntry] = useState(false);
 
   const handleImageSelected = async (file: File) => {
     setError(null);
@@ -45,10 +55,18 @@ export function DigitizeModal({ isOpen, ocrConfig, onSaveScan, onClose }: Digiti
     }
   };
 
+  const handleWriteManually = () => {
+    setError(null);
+    setExtraction(buildBlankExtraction());
+    setIsManualEntry(true);
+    setStep('results');
+  };
+
   // Resets all transient state so the modal is clean for the next scan.
   const handleScanAnother = () => {
     setExtraction(null);
     setError(null);
+    setIsManualEntry(false);
     setStep('upload');
   };
 
@@ -81,12 +99,24 @@ export function DigitizeModal({ isOpen, ocrConfig, onSaveScan, onClose }: Digiti
               onImageSelected={handleImageSelected}
               isLoading={isProcessing}
             />
+            {!isProcessing && (
+              <div className="upload-alt-action">
+                <span className="upload-alt-divider">or</span>
+                <button onClick={handleWriteManually} className="btn btn-secondary">
+                  <PenIcon />
+                  Write an Entry
+                </button>
+              </div>
+            )}
           </>
         )}
 
         {step === 'results' && extraction && (
           <ResultsDisplay
             extraction={extraction}
+            defaultEditing={isManualEntry}
+            scanAnotherLabel={isManualEntry ? 'Write Another Entry' : undefined}
+            scanAnotherIcon={isManualEntry ? <PenIcon /> : undefined}
             onScanAnother={handleScanAnother}
             onDone={handleDone}
             onSave={onSaveScan}

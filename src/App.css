@@ -1131,6 +1131,22 @@ svg {
   width: 100%;
 }
 
+.upload-alt-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+
+.upload-alt-divider {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .upload-area {
   display: grid;
   justify-items: center;
